@@ -9,6 +9,7 @@ vi.mock("next/link", () => ({
 }));
 
 import { EventsFeed } from "./EventsFeed";
+import { EVENTS } from "@/lib/events-data";
 
 // Pin the clock so date-derived event statuses are deterministic
 // (JST noon on 2026-06-25 — All Japan XTC 2026 is the upcoming event).
@@ -33,7 +34,8 @@ describe("EventsFeed", () => {
   it("filters by event type", () => {
     const { container } = render(<EventsFeed />);
     fireEvent.click(rowByLabel(container, "大会"));
-    expect(container.querySelector(".feed-stat .v .accent")?.textContent).toBe("24");
+    const comps = EVENTS.filter((e) => e.type === "comp").length;
+    expect(container.querySelector(".feed-stat .v .accent")?.textContent).toBe(String(comps));
   });
 
   it("shows an empty state when the search matches nothing", () => {
