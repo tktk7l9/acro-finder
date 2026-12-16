@@ -75,10 +75,22 @@ const csp = (value) => ({ key: "Content-Security-Policy", value });
 // Pages whose header rule lists exactly the inline scripts they ship (Next's bootstrap and
 // RSC payload), by sha256. Static assets never run the Worker, so a nonce is not an option.
 const pageRules = [];
+// _headers allows 2,000 characters a line. A page whose hashed policy does not fit (Next 16.5
+// splits the /facilities RSC payload into 60+ inline scripts) carries it in a <meta> tag the
+// same way as the facility pages below, behind a header rule that keeps 'unsafe-inline'.
+const HEADER_LINE_LIMIT = 2000;
 function copyPage(from, to, path) {
   copy(from, to);
-  const hashes = inlineScriptHashes(readFileSync(join(pub, to), "utf8"));
-  pageRules.push({ path, headers: [csp(contentSecurityPolicy({ scriptHashes: hashes }))] });
+  const file = join(pub, to);
+  const html = readFileSync(file, "utf8");
+  const hashes = inlineScriptHashes(html);
+  const hashed = contentSecurityPolicy({ scriptHashes: hashes });
+  if (`  Content-Security-Policy: ${hashed}`.length <= HEADER_LINE_LIMIT) {
+    pageRules.push({ path, headers: [csp(hashed)] });
+    return;
+  }
+  writeFileSync(file, withCspMeta(html, contentSecurityPolicy({ scriptHashes: hashes, meta: true })));
+  pageRules.push({ path, headers: [csp(contentSecurityPolicy())] });
 }
 
 copyPage("index.html", "index.html", "/");
