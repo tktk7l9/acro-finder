@@ -2,9 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import L from "leaflet";
-import "leaflet.markercluster";
+import { MarkerClusterGroup } from "leaflet.markercluster";
 import "leaflet/dist/leaflet.css";
-import "leaflet.markercluster/dist/MarkerCluster.css";
 import type { Facility } from "@/lib/types";
 import { formatDistance } from "@/lib/util";
 import { loadTileIntoCanvas } from "@/lib/canvas-tile";
@@ -116,7 +115,7 @@ export function InteractiveMap({
   const mapElRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const markersRef = useRef(new Map<string, { marker: L.Marker; num: number }>());
-  const clusterRef = useRef<L.MarkerClusterGroup | null>(null);
+  const clusterRef = useRef<MarkerClusterGroup | null>(null);
   const userMarkerRef = useRef<L.Marker | null>(null);
   const lineRef = useRef<L.Polyline | null>(null);
   const onSelectRef = useRef(onSelect);
@@ -166,8 +165,12 @@ export function InteractiveMap({
     map.on("movestart zoomstart", basemapReady);
 
     // Cluster nearby facility markers so dense urban areas stay legible.
-    const clusterGroup = L.markerClusterGroup({
+    // markercluster 2 animates in script, so there is no stylesheet to import;
+    // the default icon styles are not needed because iconCreateFunction draws ours.
+    const clusterGroup = new MarkerClusterGroup({
       showCoverageOnHover: false,
+      // Clusters are buttons named for screen readers ("N markers" by default).
+      clusterLabel: (cluster) => `${cluster.getChildCount()} 件の施設`,
       maxClusterRadius: clusterRadius,
       disableClusteringAtZoom: 13,
       spiderfyOnMaxZoom: true,
@@ -179,7 +182,10 @@ export function InteractiveMap({
           iconAnchor: [20, 20],
         }),
     });
-    clusterGroup.addTo(map);
+    // markercluster 2 ships types written for Leaflet 2, which do not line up
+    // with @types/leaflet 1.9 at the Map boundary; it supports Leaflet 1.9 at
+    // runtime (its README), so cast there only.
+    map.addLayer(clusterGroup as unknown as L.Layer);
     clusterRef.current = clusterGroup;
     mapRef.current = map;
     // Pinned to a local so the cleanup uses the same Map instance the effect
