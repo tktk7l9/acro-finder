@@ -60,9 +60,9 @@ const PREFECTURE_BOUNDS: Record<string, [number, number, number, number]> = {
 };
 
 describe("FACILITIES", () => {
-  it("has 248 real facilities with unique ids", () => {
-    expect(FACILITIES).toHaveLength(248);
-    expect(new Set(FACILITIES.map((f) => f.id)).size).toBe(248);
+  it("has 251 real facilities with unique ids", () => {
+    expect(FACILITIES).toHaveLength(251);
+    expect(new Set(FACILITIES.map((f) => f.id)).size).toBe(251);
   });
 
   it("has well-formed core fields on every facility", () => {
