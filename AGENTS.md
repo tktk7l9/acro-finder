@@ -39,6 +39,12 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
   answer by path and ignore the query, so an RSC prefetch or client navigation would get HTML back.
 - Data on the static pages is as fresh as the last build (deploy).
 
+## Facility data
+
+- No mobile numbers (070/080/090) in `lib/data.ts` or `lib/events-data.ts`, even when the official site shows one: it
+  may be the instructor's own. Set `phoneOnSite: true` instead of `phone`, and the page links to the official site.
+  `lib/data.test.ts` fails on a number in any field.
+
 ## First view of the map (mobile Lighthouse)
 
 Lighthouse simulates the load and counts every request that finished before the first paint, so the map page's

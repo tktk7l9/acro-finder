@@ -153,6 +153,14 @@ export default async function FacilityPage({ params }: Props) {
                 </a>
               </div>
             )}
+            {facility.phoneOnSite && links.web && (
+              <div className="info-cell">
+                <div className="k">電話</div>
+                <a className="v tel-link" href={links.web} target="_blank" rel="noreferrer">
+                  公式サイトで確認 ↗
+                </a>
+              </div>
+            )}
             {facility.price && (
               <div className="info-cell">
                 <div className="k">料金</div>

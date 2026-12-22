@@ -62,7 +62,12 @@ export interface Facility {
   updatedAt: string;
   rating?: number;
   reviewCount?: number;
+  /**
+   * Never a mobile number (070/080/090): it may be the instructor's own. Set `phoneOnSite` instead
+   * and the page links to the official site, where they publish it themselves.
+   */
   phone?: string;
+  phoneOnSite?: true;
   hours?: HourEntry[];
   isOpen?: boolean;
   closesAt?: string;

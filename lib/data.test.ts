@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { FACILITIES, EQUIPMENT_FILTERS, TYPE_FILTERS } from "./data";
 import { prefectureOf } from "./areas";
+import { EVENTS } from "./events-data";
 import { TOKYO_STATION, haversineKm, priceValue, roundDistanceKm } from "./util";
 
 // Prefecture bounding boxes [minLat, maxLat, minLng, maxLng] in degrees.
@@ -93,6 +94,23 @@ describe("FACILITIES", () => {
       for (const handle of [f.links.instagram, f.links.twitter, f.links.youtube, f.links.tiktok]) {
         if (handle) expect(handle).not.toMatch(/[\s"'<>]|^\/\/|:/);
       }
+    }
+  });
+
+  it("publishes no mobile number: it may be the instructor's own", () => {
+    // Any field and any way of writing it (090-1234-5678, 09012345678, +81 90 ...). 0800 is toll-free.
+    const mobile = /(?<!\d)(?:0|\+81[-\s]?)[789]0[-\s]?\d{4}[-\s]?\d{4}(?!\d)/;
+    expect("TEL 090-0000-0000").toMatch(mobile);
+    expect("+81 90 0000 0000").toMatch(mobile);
+    expect("0800-000-0000").not.toMatch(mobile);
+    const listed = [...FACILITIES, ...EVENTS].filter((x) => mobile.test(JSON.stringify(x)));
+    expect(listed.map((x) => x.id)).toEqual([]);
+  });
+
+  it("has an official site to link to wherever the phone number is left to it", () => {
+    for (const f of FACILITIES.filter((x) => x.phoneOnSite)) {
+      expect(f.links.web, f.id).toBeTruthy();
+      expect(f.phone, f.id).toBeUndefined();
     }
   });
 
