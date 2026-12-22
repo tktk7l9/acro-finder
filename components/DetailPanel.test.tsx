@@ -7,6 +7,7 @@ const withHours = FACILITIES.find((f) => f.hours)!; // f03 — has an hours tabl
 const coreOnly = FACILITIES.find((f) => !f.hours && !f.lessons)!; // a core-only facility
 const noWeb = FACILITIES.find((f) => !f.links.web)!;
 const withPhone = FACILITIES.find((f) => f.phone)!;
+const phoneOnSite = FACILITIES.find((f) => f.phoneOnSite)!;
 const dashLeadTime = FACILITIES.find((f) => f.booking?.leadTime === "—")!;
 
 describe("DetailPanel", () => {
@@ -99,6 +100,15 @@ describe("DetailPanel", () => {
       const { container } = render(<DetailPanel facility={withPhone} onClose={() => {}} />);
       const tel = container.querySelector('a[href^="tel:"]');
       expect(tel?.getAttribute("href")).toBe(`tel:${withPhone.phone!.replace(/[^\d+]/g, "")}`);
+    });
+
+    it("links to the official site instead of showing a mobile number", () => {
+      const { container } = render(<DetailPanel facility={phoneOnSite} onClose={() => {}} />);
+      expect(screen.getByRole("link", { name: "公式サイトで確認 ↗" })).toHaveAttribute(
+        "href",
+        phoneOnSite.links.web,
+      );
+      expect(container.querySelector('a[href^="tel:"]')).toBeNull();
     });
 
     // SHIG 56/28: the distance base point is stated.

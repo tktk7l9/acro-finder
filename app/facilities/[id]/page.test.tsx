@@ -88,6 +88,17 @@ describe("facility page", () => {
     expect(screen.getByText("2018年")).toBeInTheDocument();
   });
 
+  it("links to the official site instead of showing a mobile number", async () => {
+    const f = FACILITIES.find((x) => x.phoneOnSite)!;
+    const { container } = await renderPage(f.id);
+    expect(screen.getByRole("link", { name: "公式サイトで確認 ↗" })).toHaveAttribute(
+      "href",
+      f.links.web,
+    );
+    expect(container.querySelector('a[href^="tel:"]')).toBeNull();
+    expect(container.innerHTML).not.toContain('"telephone"');
+  });
+
   it("links back to the prefecture and breadcrumbs through it", async () => {
     await renderPage("f01");
     expect(screen.getByRole("link", { name: "東京都の施設をすべて見る →" })).toHaveAttribute(
