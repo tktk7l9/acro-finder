@@ -56,19 +56,15 @@ export const metadata: Metadata = {
     "施設検索",
   ],
   authors: [{ name: SITE_NAME }],
+  // No title or description: every page inherits this object, and with them set each page was
+  // shared as the home page. Next fills in the page's own and resolves "./" to its path.
   openGraph: {
     type: "website",
     locale: "ja_JP",
-    url: SITE_URL,
+    url: "./",
     siteName: SITE_NAME,
-    title: TITLE,
-    description: DESCRIPTION,
   },
-  twitter: {
-    card: "summary_large_image",
-    title: TITLE,
-    description: DESCRIPTION,
-  },
+  twitter: { card: "summary_large_image" },
   robots: {
     index: true,
     follow: true,

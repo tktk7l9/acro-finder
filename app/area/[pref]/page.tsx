@@ -59,6 +59,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: `/area/${slug}`,
       title: `${title} · ${SITE_NAME}`,
       description,
+      // This object replaces the layout's, generated image included.
+      images: ["/opengraph-image"],
     },
   };
 }
