@@ -8558,6 +8558,46 @@ export const FACILITIES: Facility[] = [
     },
     booking: { required: true, walkIn: false, methods: ["電話", "お問い合わせフォーム"], leadTime: "—" },
   },
+  {
+    id: "f267",
+    registeredAt: "2026-12-22",
+    updatedAt: "2026-12-22",
+    name: "UNLEASH KAGAWA",
+    nameJa: "アンリーシュ 香川",
+    type: "parkour",
+    typeLabel: "パルクール",
+    address: "香川県高松市鹿角町455-10",
+    area: "香川 / 高松市",
+    distance: 545,
+    lat: 34.2975,
+    lng: 134.0321,
+    tags: ["パルクール専用", "オープンジム", "幼児〜大人"],
+    description:
+      "讃岐パルクールサイトが高松市で運営する、四国初のパルクール専用ジム。金〜日曜に開き、幼児・キッズ・大人・アクロバットのクラスと、施設のセットを自由に使えるオープンジムがある。初回体験は1,000円。",
+    photos: [{ label: "UNLEASH KAGAWA — 写真準備中", color: "ok-lime" }],
+    links: { web: "https://www.sanukipksight.com/unleash", instagram: "@unleash_kagawa" },
+    price: "体験 ¥1,000（初回）",
+    priceDay:
+      "オープンジム 会員 1時間 ¥1,500・フリータイム ¥2,500 / ビジター 1時間 ¥2,000・フリータイム ¥3,000 ・ 単発レッスン 会員 ¥3,300 / ビジター ¥4,000 ・ 月3回 子ども ¥5,500 / 学生 ¥8,500 / 大人 ¥9,000 ・ 年会費 初年度 ¥9,000（保険込み）",
+    hours: [
+      { day: "月", time: "定休日", closed: true },
+      { day: "火", time: "定休日", closed: true },
+      { day: "水", time: "定休日", closed: true },
+      { day: "木", time: "定休日", closed: true },
+      { day: "金", time: "12:00 - 21:00" },
+      { day: "土", time: "12:00 - 21:00" },
+      { day: "日", time: "12:00 - 21:00" },
+    ],
+    equipment: ["パルクール用オブスタクル", "マット"],
+    features: ["四国初のパルクール専用施設", "初心者歓迎", "駐車場10台", "太田駅 徒歩25分"],
+    lessons: {
+      available: true,
+      types: ["幼児クラス", "キッズ基礎クラス", "キッズ中級クラス", "大人クラス", "アクロバットクラス", "オープンジム"],
+      schedule: "金〜日曜 12:00〜21:00（室内用シューズを持参）",
+      price: "体験 ¥1,000 / 単発 ¥3,300〜",
+    },
+    booking: { required: true, walkIn: false, methods: ["公式サイトの予約ページ"], leadTime: "—" },
+  },
 ];
 
 export const EQUIPMENT_FILTERS: EquipmentFilter[] = [
