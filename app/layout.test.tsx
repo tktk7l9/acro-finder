@@ -45,4 +45,13 @@ describe("root layout", () => {
     expect(metadata.robots).toEqual({ index: true, follow: true });
     expect(viewport.themeColor).toBe("#0e0f0d");
   });
+
+  it("lets each page be shared under its own title and URL, not the map's", () => {
+    // Whatever is set here is inherited by every page without its own openGraph object.
+    expect(metadata.openGraph?.url).toBe("./");
+    for (const card of [metadata.openGraph, metadata.twitter]) {
+      expect(card).not.toHaveProperty("title");
+      expect(card).not.toHaveProperty("description");
+    }
+  });
 });

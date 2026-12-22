@@ -44,8 +44,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: canonical,
       title: `${title} · ${SITE_NAME}`,
       description,
-      ...(facility.image ? { images: [facility.image] } : {}),
+      // This object replaces the layout's, generated image included, so the fallback is named.
+      images: [facility.image ?? "/opengraph-image"],
     },
+    // X prefers twitter:image, which would otherwise stay the site's own (app/twitter-image.tsx).
+    ...(facility.image ? { twitter: { card: "summary_large_image", images: [facility.image] } } : {}),
   };
 }
 

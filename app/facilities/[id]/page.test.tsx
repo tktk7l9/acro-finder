@@ -219,12 +219,14 @@ describe("facility metadata", () => {
     expect(meta.openGraph?.url).toBe("/facilities/f01");
   });
 
-  it("adds the hotlinked image to Open Graph only when present", async () => {
+  it("shares the hotlinked image, on X too, and the site image without one", async () => {
     const withImage = FACILITIES.find((f) => f.image)!;
     const meta = await generateMetadata(params(withImage.id));
     expect((meta.openGraph as { images?: string[] }).images).toEqual([withImage.image]);
+    expect((meta.twitter as { images?: string[] }).images).toEqual([withImage.image]);
     const bare = await generateMetadata(params("t-bare"));
-    expect((bare.openGraph as { images?: string[] }).images).toBeUndefined();
+    expect((bare.openGraph as { images?: string[] }).images).toEqual(["/opengraph-image"]);
+    expect(bare.twitter).toBeUndefined();
   });
 
   it("falls back to a not-found title", async () => {
