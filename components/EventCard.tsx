@@ -5,12 +5,14 @@ import { CapacityBar } from "./CapacityBar";
 
 interface Props {
   event: AcroEvent;
+  /** JST date (YYYY-MM-DD) the status is derived for. */
+  today: string;
 }
 
-export function EventCard({ event }: Props) {
+export function EventCard({ event, today }: Props) {
   const f = fmtEventDate(event.date);
   const dl = event.deadline ? fmtEventDate(event.deadline) : null;
-  const st = eventStatus(event);
+  const st = eventStatus(event, today);
   const status = EVENT_STATUS[st];
   const hasBottom = event.venue || event.capacity != null || dl;
   // No event carries a link yet, so there is no "詳細・申込" button: a button

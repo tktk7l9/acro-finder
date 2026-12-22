@@ -136,6 +136,20 @@ describe("submitContactForm", () => {
     expect(send).toHaveBeenCalledTimes(20);
   });
 
+  it("does not spend the limit on invalid submissions", async () => {
+    for (let i = 0; i < 5; i++) {
+      expect((await submitContactForm(prev, form({ ...valid, name: "" }))).fieldErrors).toEqual({ name: true });
+    }
+    expect((await submitContactForm(prev, form(valid))).status).toBe("success");
+  });
+
+  it("one sender's retries do not block the others", async () => {
+    requestHeaders.set("cf-connecting-ip", "203.0.113.50");
+    for (let i = 0; i < 30; i++) await submitContactForm(prev, form(valid));
+    requestHeaders.set("cf-connecting-ip", "203.0.113.51");
+    expect((await submitContactForm(prev, form(valid))).status).toBe("success");
+  });
+
   it("keys the per-IP limit on cf-connecting-ip, ignoring a rotated x-forwarded-for", async () => {
     requestHeaders.set("cf-connecting-ip", "203.0.113.9");
     for (let i = 0; i < 3; i++) {

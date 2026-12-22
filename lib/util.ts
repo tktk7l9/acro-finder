@@ -23,15 +23,26 @@ export function priceValue(price?: string): number {
   return parseInt(match[0].replace(/,/g, ""), 10);
 }
 
-// Normalize text for search: lowercase, and fold hiragana into katakana so a
-// query typed in either kana matches data written in the other (e.g. the
-// query "とらんぽりん" matches the tag "トランポリン").
+// Normalize text for search: fold full-width letters and half-width kana (NFKC),
+// lowercase, and fold hiragana into katakana so a query typed in either kana
+// matches data written in the other (e.g. the query "とらんぽりん" matches the
+// tag "トランポリン").
 export function normalizeForSearch(s: string): string {
   return s
+    .normalize("NFKC")
     .toLowerCase()
     .replace(/[ぁ-ゖ]/g, (c) =>
       String.fromCharCode(c.charCodeAt(0) + 0x60),
     );
+}
+
+// True when `text` contains every word of the query, in any order ("渋谷 トランポリン").
+// Splitting also drops the space a phone keyboard leaves after a word.
+export function matchesSearch(text: string, query: string): boolean {
+  const words = normalizeForSearch(query).split(/\s+/).filter(Boolean);
+  if (words.length === 0) return true;
+  const normalized = normalizeForSearch(text);
+  return words.every((w) => normalized.includes(w));
 }
 
 export function todayLabel(): string {

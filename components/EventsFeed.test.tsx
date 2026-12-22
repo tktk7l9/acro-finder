@@ -27,31 +27,31 @@ function rowByLabel(container: HTMLElement, label: string) {
 
 describe("EventsFeed", () => {
   it("renders the feed header", () => {
-    const { getByText } = render(<EventsFeed />);
+    const { getByText } = render(<EventsFeed builtOn="2026-06-25" />);
     expect(getByText("EVENTS & COMPETITIONS")).toBeTruthy();
   });
 
   it("filters by event type", () => {
-    const { container } = render(<EventsFeed />);
+    const { container } = render(<EventsFeed builtOn="2026-06-25" />);
     fireEvent.click(rowByLabel(container, "大会"));
     const comps = EVENTS.filter((e) => e.type === "comp").length;
     expect(container.querySelector(".feed-stat .v .accent")?.textContent).toBe(String(comps));
   });
 
   it("shows an empty state when the search matches nothing", () => {
-    const { container, getByText } = render(<EventsFeed />);
+    const { container, getByText } = render(<EventsFeed builtOn="2026-06-25" />);
     const input = container.querySelector(".search input") as HTMLInputElement;
     fireEvent.change(input, { target: { value: "zzz-no-such-event" } });
     expect(getByText("NO EVENTS FOUND")).toBeTruthy();
   });
 
   it("groups events into month sections", () => {
-    const { container } = render(<EventsFeed />);
+    const { container } = render(<EventsFeed builtOn="2026-06-25" />);
     expect(container.querySelectorAll(".month-divider").length).toBeGreaterThan(0);
   });
 
   it("surfaces upcoming events under the 開催予定 filter", () => {
-    const { container, getAllByText, queryByText } = render(<EventsFeed />);
+    const { container, getAllByText, queryByText } = render(<EventsFeed builtOn="2026-06-25" />);
     fireEvent.click(rowByLabel(container, "開催予定"));
     expect(getAllByText("All Japan XTC 2026").length).toBeGreaterThan(0);
     expect(queryByText("NO EVENTS FOUND")).toBeNull();
@@ -60,14 +60,14 @@ describe("EventsFeed", () => {
   describe("SHIG review", () => {
     // SHIG 37: buttons without a handler.
     it("has no dead calendar / organiser buttons", () => {
-      const { queryByText } = render(<EventsFeed />);
+      const { queryByText } = render(<EventsFeed builtOn="2026-06-25" />);
       expect(queryByText(/カレンダー表示/)).toBeNull();
       expect(queryByText(/イベント主催/)).toBeNull();
     });
 
     // SHIG 94: filters are real buttons that expose their state.
     it("renders filters as pressed-state buttons", () => {
-      const { container } = render(<EventsFeed />);
+      const { container } = render(<EventsFeed builtOn="2026-06-25" />);
       const all = rowByLabel(container, "開催予定");
       expect(all.tagName).toBe("BUTTON");
       expect(all.getAttribute("aria-pressed")).toBe("false");
@@ -77,14 +77,14 @@ describe("EventsFeed", () => {
 
     // SHIG 13: an option that can only produce an empty list is not offered.
     it("disables event types with no events", () => {
-      const { container } = render(<EventsFeed />);
+      const { container } = render(<EventsFeed builtOn="2026-06-25" />);
       expect((rowByLabel(container, "撮影会") as HTMLButtonElement).disabled).toBe(true);
       expect((rowByLabel(container, "大会") as HTMLButtonElement).disabled).toBe(false);
     });
 
     // SHIG 50: hiragana finds katakana, like the facility search.
     it("matches kana-insensitively", () => {
-      const { container, getAllByText } = render(<EventsFeed />);
+      const { container, getAllByText } = render(<EventsFeed builtOn="2026-06-25" />);
       const input = container.querySelector(".search input") as HTMLInputElement;
       fireEvent.change(input, { target: { value: "おーるじゃぱん" } });
       expect(getAllByText("All Japan XTC 2026").length).toBeGreaterThan(0);
@@ -92,7 +92,7 @@ describe("EventsFeed", () => {
 
     // SHIG 55/60: the empty state offers a way back.
     it("clears every condition from the empty state", () => {
-      const { container, getByText, queryByText } = render(<EventsFeed />);
+      const { container, getByText, queryByText } = render(<EventsFeed builtOn="2026-06-25" />);
       fireEvent.click(rowByLabel(container, "ジャム"));
       const input = container.querySelector(".search input") as HTMLInputElement;
       fireEvent.change(input, { target: { value: "zzz-no-such-event" } });
@@ -104,7 +104,7 @@ describe("EventsFeed", () => {
   });
 
   it("shows only past events, most recent first, under 開催済み", () => {
-    const { container } = render(<EventsFeed />);
+    const { container } = render(<EventsFeed builtOn="2026-06-25" />);
     fireEvent.click(rowByLabel(container, "開催済み"));
     const cards = container.querySelectorAll(".event-card");
     expect(cards.length).toBeGreaterThan(0);
@@ -116,7 +116,7 @@ describe("EventsFeed", () => {
   });
 
   it("finds an event by its venue", () => {
-    const { container } = render(<EventsFeed />);
+    const { container } = render(<EventsFeed builtOn="2026-06-25" />);
     const input = container.querySelector(".search input") as HTMLInputElement;
     fireEvent.change(input, { target: { value: "札幌" } });
     const cards = container.querySelectorAll(".event-card");
@@ -126,7 +126,7 @@ describe("EventsFeed", () => {
   });
 
   it("combines the type and status filters", () => {
-    const { container } = render(<EventsFeed />);
+    const { container } = render(<EventsFeed builtOn="2026-06-25" />);
     fireEvent.click(rowByLabel(container, "大会"));
     fireEvent.click(rowByLabel(container, "開催予定"));
     const cards = container.querySelectorAll(".event-card");

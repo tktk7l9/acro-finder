@@ -16,7 +16,7 @@ import { EQUIPMENT_FILTERS, FACILITIES, TYPE_FILTERS } from "@/lib/data";
 import type { SortKey } from "@/lib/types";
 import type { Prefecture } from "@/lib/prefectures";
 import { prefectureOf, prefectureOptions } from "@/lib/areas";
-import { TOKYO_STATION, haversineKm, normalizeForSearch, priceValue } from "@/lib/util";
+import { TOKYO_STATION, haversineKm, matchesSearch, priceValue } from "@/lib/util";
 import { loadFavorites, saveFavorites, toggleFavorite } from "@/lib/favorites";
 import { usePanelHistory } from "@/lib/panel-history";
 
@@ -124,12 +124,9 @@ export function MapApp({ eventCount }: { eventCount: number }) {
       if (focusPref && PREF_OF.get(f.id) !== focusPref.name) return false;
       if (favOnly && !favorites.includes(f.id)) return false;
       if (deferredQuery) {
-        const q = normalizeForSearch(deferredQuery);
         const equip = f.equipment ?? [];
-        const hay = normalizeForSearch(
-          `${f.name} ${f.nameJa} ${f.area} ${f.tags.join(" ")} ${equip.join(" ")}`,
-        );
-        if (!hay.includes(q)) return false;
+        const text = `${f.name} ${f.nameJa} ${f.area} ${f.address} ${f.tags.join(" ")} ${equip.join(" ")}`;
+        if (!matchesSearch(text, deferredQuery)) return false;
       }
       if (equipFilters.length) {
         const equip = f.equipment ?? [];

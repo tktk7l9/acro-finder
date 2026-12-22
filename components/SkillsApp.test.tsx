@@ -28,6 +28,15 @@ describe("SkillsApp", () => {
     expect(container.querySelectorAll(".skl-card")).toHaveLength(160);
   });
 
+  it("still works in a browser that blocks storage", () => {
+    const access = vi.spyOn(window, "localStorage", "get").mockImplementation(() => {
+      throw new DOMException("blocked", "SecurityError");
+    });
+    const { container } = render(<SkillsApp />);
+    expect(container.querySelectorAll(".skl-card")).toHaveLength(160);
+    access.mockRestore();
+  });
+
   it("filters cards by genre", () => {
     const { container } = render(<SkillsApp />);
     const parkourCount = SKILLS.filter((s) => s.genre === "parkour").length;
