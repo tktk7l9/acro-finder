@@ -13,7 +13,7 @@ import { TopNav } from "./TopNav";
 import { SKILLS, SKILL_GENRES, type Skill, type SkillGenre } from "@/lib/skills-data";
 import { SkillArt } from "./SkillArt";
 import { SkillGraph } from "./SkillGraph";
-import { normalizeForSearch } from "@/lib/util";
+import { matchesSearch } from "@/lib/util";
 import { usePanelHistory } from "@/lib/panel-history";
 import { BrandLink } from "./BrandLink";
 
@@ -49,6 +49,14 @@ function loadIds(key: string, known: Record<string, unknown>): string[] {
     return parsed.filter((id): id is string => typeof id === "string" && id in known);
   } catch {
     return [];
+  }
+}
+
+function saveIds(key: string, ids: string[]): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(ids));
+  } catch {
+    // Storage blocked or full: the lists just do not persist this session.
   }
 }
 
@@ -117,13 +125,13 @@ export function SkillsApp() {
     setHydrated(true);
   }, [applyUrlState, byId]);
   useEffect(() => {
-    if (hydrated) localStorage.setItem("acro_skill_favs", JSON.stringify([...favs]));
+    if (hydrated) saveIds("acro_skill_favs", [...favs]);
   }, [hydrated, favs]);
   useEffect(() => {
-    if (hydrated) localStorage.setItem("acro_skill_dones", JSON.stringify([...dones]));
+    if (hydrated) saveIds("acro_skill_dones", [...dones]);
   }, [hydrated, dones]);
   useEffect(() => {
-    if (hydrated) localStorage.setItem("acro_skill_combo", JSON.stringify(combo));
+    if (hydrated) saveIds("acro_skill_combo", combo);
   }, [hydrated, combo]);
 
   useEffect(() => {
@@ -154,21 +162,17 @@ export function SkillsApp() {
   }, []);
 
   const filtered = useMemo(() => {
-    // Kana-folded so ひらがな finds カタカナ names (SHIG 50), as on the map page.
-    const q = normalizeForSearch(search.trim());
     const list = SKILLS.filter((s) => {
       if (genre !== "all" && s.genre !== genre) return false;
       if (s.lv < lvMin || s.lv > lvMax) return false;
       if (activeTags.size > 0 && !s.tags.some((t) => activeTags.has(t))) return false;
       if (showFavOnly && !favs.has(s.id)) return false;
       if (showDoneOnly && !dones.has(s.id)) return false;
-      if (q) {
-        const blob = normalizeForSearch(
-          `${s.name_ja} ${s.name_en} ${s.id} ${s.tags.join(" ")} ${s.desc_ja} ${s.desc_en}`,
-        );
-        if (!blob.includes(q)) return false;
-      }
-      return true;
+      // Kana-folded so ひらがな finds カタカナ names (SHIG 50), as on the map page.
+      return matchesSearch(
+        `${s.name_ja} ${s.name_en} ${s.id} ${s.tags.join(" ")} ${s.desc_ja} ${s.desc_en}`,
+        search,
+      );
     });
     if (sort === "lv-asc") list.sort((a, b) => a.lv - b.lv);
     if (sort === "lv-desc") list.sort((a, b) => b.lv - a.lv);

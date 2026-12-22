@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { TopNav } from "./TopNav";
 import { EVENT_TYPES, EVENTS, eventStatus } from "@/lib/events-data";
-import { fmtEventDate, normalizeForSearch, todayJst } from "@/lib/util";
+import { fmtEventDate, matchesSearch, todayJst } from "@/lib/util";
 import { EventCard } from "./EventCard";
 import { FeaturedEvent } from "./FeaturedEvent";
 import { BrandLink } from "./BrandLink";
@@ -16,12 +16,16 @@ const STATUS_OPTIONS: { key: StatusFilter; label: string }[] = [
   { key: "past", label: "開催済み" },
 ];
 
-export function EventsFeed() {
+// `builtOn` is the JST date the static page was built. The first render uses it so
+// that it matches the HTML; on a later day the statuses and the order would differ
+// and hydration would fail. The real date takes over right after mounting.
+export function EventsFeed({ builtOn }: { builtOn: string }) {
   const [typeFilter, setTypeFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [query, setQuery] = useState("");
 
-  const today = useMemo(() => todayJst(), []);
+  const [today, setToday] = useState(builtOn);
+  useEffect(() => setToday(todayJst()), []);
   const featured = useMemo(() => EVENTS.find((e) => e.featured), []);
 
   const filtered = useMemo(() => {
@@ -30,14 +34,10 @@ export function EventsFeed() {
       const st = eventStatus(e, today);
       if (statusFilter === "open" && st === "past") return false;
       if (statusFilter === "past" && st !== "past") return false;
-      if (query) {
-        const q = normalizeForSearch(query.trim());
-        const hay = normalizeForSearch(
-          `${e.title} ${e.titleJa} ${e.description} ${e.venue ?? ""} ${(e.tags ?? []).join(" ")}`,
-        );
-        if (!hay.includes(q)) return false;
-      }
-      return true;
+      return matchesSearch(
+        `${e.title} ${e.titleJa} ${e.description} ${e.venue ?? ""} ${(e.tags ?? []).join(" ")}`,
+        query,
+      );
     });
     // Upcoming first (soonest first), then past (most recent first).
     list.sort((a, b) => {
@@ -194,7 +194,7 @@ export function EventsFeed() {
             </div>
           </div>
 
-          {showFeatured && featured && <FeaturedEvent event={featured} />}
+          {showFeatured && featured && <FeaturedEvent event={featured} today={today} />}
 
           {filtered.length === 0 && (
             <div className="empty" style={{ padding: "80px 20px" }}>
@@ -231,7 +231,7 @@ export function EventsFeed() {
               </div>
               <div>
                 {g.events.map((e) => (
-                  <EventCard key={e.id} event={e} />
+                  <EventCard key={e.id} event={e} today={today} />
                 ))}
               </div>
             </section>

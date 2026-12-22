@@ -6,12 +6,14 @@ import { CapacityBar } from "./CapacityBar";
 
 interface Props {
   event: AcroEvent;
+  /** JST date (YYYY-MM-DD) the status is derived for. */
+  today: string;
 }
 
-export function FeaturedEvent({ event }: Props) {
+export function FeaturedEvent({ event, today }: Props) {
   const f = fmtEventDate(event.date);
   const dl = event.deadline ? fmtEventDate(event.deadline) : null;
-  const status = EVENT_STATUS[eventStatus(event)];
+  const status = EVENT_STATUS[eventStatus(event, today)];
   return (
     <div className="featured-event">
       <div className="featured-cover">

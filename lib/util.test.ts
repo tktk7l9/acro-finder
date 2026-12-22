@@ -9,6 +9,7 @@ import {
   roundDistanceKm,
   priceValue,
   normalizeForSearch,
+  matchesSearch,
   todayJst,
   addDaysIso,
 } from "./util";
@@ -80,6 +81,21 @@ describe("priceValue", () => {
   it("sorts missing or unparseable prices last", () => {
     expect(priceValue(undefined)).toBe(Number.MAX_SAFE_INTEGER);
     expect(priceValue("要問合せ")).toBe(Number.MAX_SAFE_INTEGER);
+  });
+});
+
+describe("matchesSearch", () => {
+  const text = "MISSION PARKOUR PARK 東京 / 江戸川区 トランポリン";
+  it("needs every word, in any order", () => {
+    expect(matchesSearch(text, "とらんぽりん 江戸川")).toBe(true);
+    expect(matchesSearch(text, "トランポリン　渋谷")).toBe(false);
+  });
+  it("ignores surrounding spaces and matches everything for a blank query", () => {
+    expect(matchesSearch(text, "江戸川 ")).toBe(true);
+    expect(matchesSearch(text, " 　")).toBe(true);
+  });
+  it("folds full-width letters and half-width kana", () => {
+    expect(matchesSearch(text, "ｍｉｓｓｉｏｎ ﾄﾗﾝﾎﾟﾘﾝ")).toBe(true);
   });
 });
 

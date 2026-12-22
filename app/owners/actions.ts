@@ -24,6 +24,8 @@ function takeRateSlot(key: string, limit: number): boolean {
   const now = Date.now();
   const bucket = rateBuckets.get(key);
   if (!bucket || bucket.resetAt <= now) {
+    // Drop expired buckets, or every address that ever wrote stays in memory.
+    for (const [k, b] of rateBuckets) if (b.resetAt <= now) rateBuckets.delete(k);
     rateBuckets.set(key, { count: 1, resetAt: now + RATE_LIMIT.windowMs });
     return true;
   }
@@ -43,8 +45,9 @@ async function isRateLimited(): Promise<boolean> {
     h.get("x-forwarded-for")?.split(",")[0]?.trim() ||
     h.get("x-real-ip") ||
     "unknown";
-  if (!takeRateSlot("contact:global", RATE_LIMIT.global)) return true;
-  return !takeRateSlot(`contact:ip:${ip}`, RATE_LIMIT.perIp);
+  // Per IP first: a blocked sender's retries must not use up everyone's shared slots.
+  if (!takeRateSlot(`contact:ip:${ip}`, RATE_LIMIT.perIp)) return true;
+  return !takeRateSlot("contact:global", RATE_LIMIT.global);
 }
 
 export async function submitContactForm(
@@ -55,10 +58,6 @@ export async function submitContactForm(
   const honeypot = formData.get("website");
   if (typeof honeypot === "string" && honeypot.length > 0) {
     return { status: "success", fieldErrors: {}, formError: null };
-  }
-
-  if (await isRateLimited()) {
-    return { status: "error", fieldErrors: {}, formError: "rate" };
   }
 
   const name = readField(formData, "name");
@@ -74,6 +73,11 @@ export async function submitContactForm(
 
   if (Object.keys(fieldErrors).length > 0) {
     return { status: "error", fieldErrors, formError: null };
+  }
+
+  // After validation, so that typos never lock a visitor out.
+  if (await isRateLimited()) {
+    return { status: "error", fieldErrors: {}, formError: "rate" };
   }
 
   const apiKey = process.env.RESEND_API_KEY;

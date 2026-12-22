@@ -16,31 +16,31 @@ afterAll(() => vi.useRealTimers());
 describe("EventCard", () => {
   it("renders the event title and type label", () => {
     const e = ev("e01");
-    const { getByText } = render(<EventCard event={e} />);
+    const { getByText } = render(<EventCard event={e} today="2026-06-25" />);
     expect(getByText(e.title)).toBeTruthy();
     expect(getByText(e.typeLabel)).toBeTruthy();
   });
 
   it("applies past styling and the 開催済み status for past events", () => {
-    const { getByText, container } = render(<EventCard event={ev("e01")} />);
+    const { getByText, container } = render(<EventCard event={ev("e01")} today="2026-06-25" />);
     expect(getByText("開催済み")).toBeTruthy();
     expect(container.querySelector(".event-card.past")).toBeTruthy();
   });
 
   it("renders the venue when present", () => {
-    const { getByText } = render(<EventCard event={withVenue} />);
+    const { getByText } = render(<EventCard event={withVenue} today="2026-06-25" />);
     expect(getByText(withVenue.venue!)).toBeTruthy();
   });
 
   it("shows the closed status for closed events", () => {
     const e = { ...ev("e01"), status: "closed" as const };
-    const { container } = render(<EventCard event={e} />);
+    const { container } = render(<EventCard event={e} today="2026-06-25" />);
     expect(container.querySelector(".event-status")?.textContent).toBe("受付終了");
   });
 
   // SHIG 37: no event has a link, so there is no button pretending to be one.
   it("renders no dead call-to-action button", () => {
-    const { container } = render(<EventCard event={ev("e01")} />);
+    const { container } = render(<EventCard event={ev("e01")} today="2026-06-25" />);
     expect(container.querySelector(".event-card-cta")).toBeNull();
     expect(container.textContent).not.toMatch(/詳細・申込|大会情報を見る/);
     // Without fee or capacity the right column is not drawn at all (no empty bar on phones).
@@ -53,7 +53,7 @@ describe("EventCard", () => {
   // dead CTA is gone (SHIG 37).
   it("shows the 満員 status for full events without a waitlist button", () => {
     const e = { ...ev("e01"), status: "full" as const };
-    const { container } = render(<EventCard event={e} />);
+    const { container } = render(<EventCard event={e} today="2026-06-25" />);
     expect(container.querySelector(".event-status")?.textContent).toBe("満員");
     expect(container.querySelector(".event-status")).toHaveClass("st-full");
     expect(container.querySelector(".event-card-cta")).toBeNull();
@@ -62,7 +62,7 @@ describe("EventCard", () => {
 
   it("shows the 募集中 status for an upcoming open event without a signup button", () => {
     const e = { ...ev("e01"), date: "2026-09-01", endDate: undefined, status: undefined };
-    const { container } = render(<EventCard event={e} />);
+    const { container } = render(<EventCard event={e} today="2026-06-25" />);
     expect(container.querySelector(".event-status")?.textContent).toBe("募集中");
     expect(container.querySelector(".event-card-cta")).toBeNull();
     expect(screen.queryByText("詳細・申込")).toBeNull();
@@ -81,7 +81,7 @@ describe("EventCard", () => {
       deadline: "2026-08-20",
       status: undefined,
     };
-    const { container } = render(<EventCard event={e} />);
+    const { container } = render(<EventCard event={e} today="2026-06-25" />);
     expect(screen.getByText("10:00-18:00")).toBeInTheDocument();
     expect(screen.getByText("定員 40")).toBeInTheDocument();
     expect(screen.getByText("申込締切 8/20")).toBeInTheDocument();
@@ -95,13 +95,13 @@ describe("EventCard", () => {
 
   it("marks a Sunday date", () => {
     const e = { ...ev("e01"), date: "2026-09-06" };
-    const { container } = render(<EventCard event={e} />);
+    const { container } = render(<EventCard event={e} today="2026-06-25" />);
     expect(container.querySelector(".event-date .day")).toHaveClass("sun");
   });
 
   it("omits the bottom row and tags when there is nothing to show", () => {
     const e = { ...ev("e01"), venue: undefined, tags: [], deadline: undefined };
-    const { container } = render(<EventCard event={e} />);
+    const { container } = render(<EventCard event={e} today="2026-06-25" />);
     expect(container.querySelector(".event-bottom")).toBeNull();
     expect(container.querySelector(".event-tags")).toBeNull();
   });

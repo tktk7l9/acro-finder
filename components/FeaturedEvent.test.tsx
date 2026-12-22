@@ -11,13 +11,13 @@ const event = EVENTS.find(
 
 describe("FeaturedEvent", () => {
   it("renders the event title and Japanese title", () => {
-    const { getByText } = render(<FeaturedEvent event={event} />);
+    const { getByText } = render(<FeaturedEvent event={event} today="2026-06-25" />);
     expect(getByText(event.title)).toBeTruthy();
     expect(getByText(event.titleJa)).toBeTruthy();
   });
 
   it("renders the venue and tags", () => {
-    const { getByText } = render(<FeaturedEvent event={event} />);
+    const { getByText } = render(<FeaturedEvent event={event} today="2026-06-25" />);
     expect(getByText(event.venue!)).toBeTruthy();
     expect(getByText(event.tags![0])).toBeTruthy();
   });
@@ -32,7 +32,7 @@ describe("FeaturedEvent", () => {
       entered: 20,
       deadline: "2026-08-01",
     };
-    const { container } = render(<FeaturedEvent event={rich} />);
+    const { container } = render(<FeaturedEvent event={rich} today="2026-06-25" />);
     expect(screen.getByText("13:00 開始")).toBeInTheDocument();
     expect(screen.getByText("¥5,000")).toBeInTheDocument();
     expect(screen.getByText("学割あり")).toBeInTheDocument();
@@ -43,7 +43,7 @@ describe("FeaturedEvent", () => {
 
   it("counts entries from zero when only the capacity is known", () => {
     const { container } = render(
-      <FeaturedEvent event={{ ...event, capacity: 30, entered: undefined }} />,
+      <FeaturedEvent today="2026-06-25" event={{ ...event, capacity: 30, entered: undefined }} />,
     );
     expect(screen.getByText("0 / 30")).toBeInTheDocument();
     expect(container.querySelector(".featured-cta")).toBeNull();
@@ -52,6 +52,7 @@ describe("FeaturedEvent", () => {
   it("omits every optional cell for a minimal event", () => {
     const { container } = render(
       <FeaturedEvent
+        today="2026-06-25"
         event={{
           ...event,
           venue: undefined,

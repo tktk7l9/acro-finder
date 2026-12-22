@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { FAV_KEY, loadFavorites, saveFavorites, toggleFavorite } from "./favorites";
 
 describe("favorites", () => {
@@ -34,6 +34,15 @@ describe("favorites", () => {
     } as unknown as Storage;
     expect(loadFavorites(broken)).toEqual([]);
     expect(() => saveFavorites(["f01"], broken)).not.toThrow();
+  });
+
+  it("survives a browser that refuses access to localStorage itself", () => {
+    const access = vi.spyOn(window, "localStorage", "get").mockImplementation(() => {
+      throw new DOMException("blocked", "SecurityError");
+    });
+    expect(loadFavorites()).toEqual([]);
+    expect(() => saveFavorites(["f01"])).not.toThrow();
+    access.mockRestore();
   });
 
   it("toggles an id in and out", () => {

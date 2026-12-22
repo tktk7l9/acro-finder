@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { EventsFeed } from "@/components/EventsFeed";
+import { todayJst } from "@/lib/util";
 
 export const metadata: Metadata = {
   title: "イベント・大会フィード",
@@ -8,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function EventsPage() {
-  return <EventsFeed />;
+  return <EventsFeed builtOn={todayJst()} />;
 }

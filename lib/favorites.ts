@@ -3,7 +3,12 @@
 export const FAV_KEY = "acro-finder:favorites";
 
 function defaultStorage(): Storage | undefined {
-  return typeof window === "undefined" ? undefined : window.localStorage;
+  try {
+    return typeof window === "undefined" ? undefined : window.localStorage;
+  } catch {
+    // With cookies blocked, reading the property itself throws.
+    return undefined;
+  }
 }
 
 export function loadFavorites(storage: Storage | undefined = defaultStorage()): string[] {
