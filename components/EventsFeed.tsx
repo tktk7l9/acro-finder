@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { TopNav } from "./TopNav";
 import { EVENT_TYPES, EVENTS, eventStatus } from "@/lib/events-data";
+import { FEED_FILE } from "@/lib/ics";
+import { SITE_URL } from "@/lib/site";
 import { fmtEventDate, matchesSearch, todayJst } from "@/lib/util";
 import { EventCard } from "./EventCard";
 import { FeaturedEvent } from "./FeaturedEvent";
@@ -26,7 +28,10 @@ export function EventsFeed({ builtOn }: { builtOn: string }) {
 
   const [today, setToday] = useState(builtOn);
   useEffect(() => setToday(todayJst()), []);
-  const featured = useMemo(() => EVENTS.find((e) => e.featured), []);
+  const featured = useMemo(
+    () => EVENTS.find((e) => e.featured && eventStatus(e, today) !== "past"),
+    [today],
+  );
 
   const filtered = useMemo(() => {
     const list = EVENTS.filter((e) => {
@@ -84,7 +89,6 @@ export function EventsFeed({ builtOn }: { builtOn: string }) {
 
   const showFeatured =
     featured &&
-    eventStatus(featured, today) !== "past" &&
     statusFilter !== "past" &&
     typeFilter === "all" &&
     !query;
@@ -162,6 +166,16 @@ export function EventsFeed({ builtOn }: { builtOn: string }) {
             >
               全国のパルクール・トリッキング大会・イベント情報。今後の開催と過去の記録。出典:
               PTvillage 大会・イベントアーカイブ。
+            </p>
+            {/* webcal: opens the calendar app with a "subscribe" prompt on iPhone, iPad and Mac. */}
+            <p className="calendar-note">
+              <a href={`webcal://${new URL(SITE_URL).host}/events/${FEED_FILE}`}>
+                すべてのイベントをカレンダーで購読する
+              </a>
+              <br />
+              Google カレンダーでは「他のカレンダー」の「URL で追加」に、次の URL を貼り付けます。
+              <br />
+              <span className="url">{`${SITE_URL}/events/${FEED_FILE}`}</span>
             </p>
           </div>
         </aside>

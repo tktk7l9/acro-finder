@@ -139,10 +139,16 @@ export const STATIC_FILE_PATHS = [
   "/sitemap.xml",
   "/robots.txt",
   "/map-placeholder.webp",
+  "/events/:file",
 ];
 
-// Files without an extension would be served as application/octet-stream.
-const PNG_PATHS = new Set(["/apple-icon", "/opengraph-image", "/twitter-image"]);
+// Files without an extension would be served as application/octet-stream, and the calendar files need their charset.
+const CONTENT_TYPES: Record<string, string> = {
+  "/apple-icon": "image/png",
+  "/opengraph-image": "image/png",
+  "/twitter-image": "image/png",
+  "/events/:file": "text/calendar; charset=utf-8",
+};
 
 /**
  * Every rule of public/_headers, given one CSP rule per HTML page (path pattern).
@@ -166,7 +172,7 @@ export function staticHeaderRules(pageRules: HeaderRule[]): HeaderRule[] {
     ...pageRules,
     ...STATIC_FILE_PATHS.map((path) => ({
       path,
-      headers: [strict, ...(PNG_PATHS.has(path) ? [{ key: "Content-Type", value: "image/png" }] : [])],
+      headers: [strict, ...(CONTENT_TYPES[path] ? [{ key: "Content-Type", value: CONTENT_TYPES[path] }] : [])],
     })),
   ];
 }

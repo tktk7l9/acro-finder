@@ -17,7 +17,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Static pages (Workers static assets)
 
-- `/`, `/facilities`, `/facilities/<id>`, `/area/<pref>`, `/events`, `/skills`, the icons, OG images, manifest,
+- `/`, `/facilities`, `/facilities/<id>`, `/area/<pref>`, `/events`, `/events/<id>.ics`, `/skills`, the icons, OG images, manifest,
   `sitemap.xml`, `robots.txt` and `/favicon.ico` are prerendered by `next build` and copied into `public/` by
   `scripts/export-static.mjs` (the `build` script; `prebuild`/`predev` run it with `--clean`). OpenNext ships them
   as Workers static assets, which are served without running the Worker. Rendering them per request exceeded the
@@ -44,6 +44,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - No mobile numbers (070/080/090) in `lib/data.ts` or `lib/events-data.ts`, even when the official site shows one: it
   may be the instructor's own. Set `phoneOnSite: true` instead of `phone`, and the page links to the official site.
   `lib/data.test.ts` fails on a number in any field.
+
+## Event data
+
+- Every upcoming event needs `url` (the organiser's page or the PTvillage entry), so the card links to how to sign up.
+- Set `deadline` when it is published. `eventStatus` says 募集中 / 締切間近 / 受付終了 only for events with a deadline;
+  the others get 開催予定 / まもなく開催.
+- `/events/<id>.ics` and the feed `/events/all.ics` come from `lib/ics.ts`. Never change an event's `id`: it is the
+  UID in calendars that subscribed to the feed.
 
 ## First view of the map (mobile Lighthouse)
 

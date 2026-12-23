@@ -33,12 +33,12 @@ describe("EventCard", () => {
   });
 
   it("shows the closed status for closed events", () => {
-    const e = { ...ev("e01"), status: "closed" as const };
+    const e = { ...ev("e01"), endDate: undefined, date: "2026-07-01", deadline: "2026-06-20" };
     const { container } = render(<EventCard event={e} today="2026-06-25" />);
     expect(container.querySelector(".event-status")?.textContent).toBe("受付終了");
   });
 
-  // SHIG 37: no event has a link, so there is no button pretending to be one.
+  // SHIG 37: this event has no link, so there is no button pretending to be one.
   it("renders no dead call-to-action button", () => {
     const { container } = render(<EventCard event={ev("e01")} today="2026-06-25" />);
     expect(container.querySelector(".event-card-cta")).toBeNull();
@@ -52,7 +52,7 @@ describe("EventCard", () => {
   // The status pill is the only signal for full / open events now that the
   // dead CTA is gone (SHIG 37).
   it("shows the 満員 status for full events without a waitlist button", () => {
-    const e = { ...ev("e01"), status: "full" as const };
+    const e = { ...ev("e01"), endDate: undefined, date: "2026-07-01", status: "full" as const };
     const { container } = render(<EventCard event={e} today="2026-06-25" />);
     expect(container.querySelector(".event-status")?.textContent).toBe("満員");
     expect(container.querySelector(".event-status")).toHaveClass("st-full");
@@ -60,12 +60,11 @@ describe("EventCard", () => {
     expect(screen.queryByText("キャンセル待ち")).toBeNull();
   });
 
-  it("shows the 募集中 status for an upcoming open event without a signup button", () => {
-    const e = { ...ev("e01"), date: "2026-09-01", endDate: undefined, status: undefined };
+  it("shows the 募集中 status while applications are open", () => {
+    const e = { ...ev("e01"), date: "2026-09-01", endDate: undefined, deadline: "2026-08-20" };
     const { container } = render(<EventCard event={e} today="2026-06-25" />);
     expect(container.querySelector(".event-status")?.textContent).toBe("募集中");
     expect(container.querySelector(".event-card-cta")).toBeNull();
-    expect(screen.queryByText("詳細・申込")).toBeNull();
     expect(container.querySelector(".event-card.past")).toBeNull();
   });
 
@@ -91,6 +90,28 @@ describe("EventCard", () => {
     const bar = container.querySelector(".capacity-bar");
     expect(bar).toHaveTextContent("12 / 40 名");
     expect(bar).toHaveTextContent("30%");
+  });
+
+  it("shows the last day of an event over several days", () => {
+    const { getByText } = render(<EventCard event={ev("e01")} today="2026-06-25" />);
+    expect(getByText("〜5/3（日）")).toBeInTheDocument();
+  });
+
+  it("links to the details, the venue and a calendar file while the event is ahead", () => {
+    const e = ev("e39");
+    const { rerender } = render(<EventCard event={e} today="2026-12-23" />);
+    const details = screen.getByRole("link", { name: /詳細と申込方法（PTvillage）/ });
+    expect(details).toHaveAttribute("href", e.url);
+    expect(details).toHaveAttribute("rel", "noopener noreferrer");
+    expect(screen.getByRole("link", { name: "会場の施設ページ" })).toHaveAttribute("href", "/facilities/f01");
+    expect(screen.getByRole("link", { name: "カレンダーに追加" })).toHaveAttribute("href", "/events/e39.ics");
+    rerender(<EventCard event={e} today="2026-12-28" />);
+    expect(screen.queryByRole("link", { name: "カレンダーに追加" })).toBeNull();
+  });
+
+  it("names the organiser's own site as such", () => {
+    render(<EventCard event={{ ...ev("e39"), url: "https://example.com/event" }} today="2026-12-23" />);
+    expect(screen.getByRole("link", { name: /詳細と申込方法（公式サイト）/ })).toBeInTheDocument();
   });
 
   it("marks a Sunday date", () => {
