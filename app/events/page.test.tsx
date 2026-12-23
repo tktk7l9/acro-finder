@@ -30,6 +30,10 @@ describe("events page", () => {
     vi.useRealTimers();
   });
 
+  it("has a canonical URL", () => {
+    expect(metadata.alternates?.canonical).toBe("/events");
+  });
+
   it("has a title", () => {
     expect(metadata.title).toBe("イベント・大会フィード");
   });
