@@ -12,7 +12,7 @@ vi.mock("@/components/InteractiveMap", () => ({
 }));
 
 import { renderToString } from "react-dom/server";
-import Page from "./page";
+import Page, { metadata } from "./page";
 import { facilitiesInPrefecture, prefectureOptions } from "@/lib/areas";
 import { FACILITIES } from "@/lib/data";
 
@@ -28,6 +28,10 @@ describe("home page", () => {
   // one test's deep-link state does not leak into the next.
   beforeEach(() => {
     window.history.replaceState(null, "", "/");
+  });
+
+  it("has a canonical URL, whatever filters a shared link carries", () => {
+    expect(metadata.alternates?.canonical).toBe("/");
   });
 
   it("renders a facility card for all 251 facilities", () => {

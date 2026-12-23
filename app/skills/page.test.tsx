@@ -9,6 +9,10 @@ describe("skills page", () => {
     expect(screen.getByText("コンボビルダー")).toBeInTheDocument();
   });
 
+  it("has a canonical URL", () => {
+    expect(metadata.alternates?.canonical).toBe("/skills");
+  });
+
   it("has a title", () => {
     expect(metadata.title).toBe("技ガイド / スキルリスト");
   });
