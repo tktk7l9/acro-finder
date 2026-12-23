@@ -38,6 +38,10 @@ describe("staticHeaderRules", () => {
     }
   });
 
+  it("serves the calendar files as UTF-8 iCalendar", () => {
+    expect(block("/events/:file")).toContain("Content-Type: text/calendar; charset=utf-8");
+  });
+
   it("passes its own checks", () => {
     expect(headerRuleProblems(rules)).toEqual([]);
   });

@@ -115,6 +115,25 @@ describe("EventsFeed", () => {
     expect(months.length).toBeGreaterThan(1);
   });
 
+  it("features an event only while it is ahead", () => {
+    const featured = EVENTS.find((e) => e.featured)!;
+    const { container, unmount } = render(<EventsFeed builtOn="2026-06-25" />);
+    expect(container.querySelector(".featured-title")).toHaveTextContent(featured.title);
+    unmount();
+    vi.setSystemTime(new Date("2027-12-01T03:00:00Z"));
+    const later = render(<EventsFeed builtOn="2027-12-01" />);
+    expect(later.container.querySelector(".featured-event")).toBeNull();
+    vi.setSystemTime(new Date("2026-06-25T03:00:00Z"));
+  });
+
+  it("offers the whole feed as a calendar subscription", () => {
+    render(<EventsFeed builtOn="2026-06-25" />);
+    expect(screen.getByRole("link", { name: "すべてのイベントをカレンダーで購読する" })).toHaveAttribute(
+      "href",
+      "webcal://acro-finder.saitotakuya0719.workers.dev/events/all.ics",
+    );
+  });
+
   it("finds an event by its venue", () => {
     const { container } = render(<EventsFeed builtOn="2026-06-25" />);
     const input = container.querySelector(".search input") as HTMLInputElement;

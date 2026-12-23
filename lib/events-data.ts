@@ -2,7 +2,15 @@ import type { PhotoColor } from "./types";
 import { todayJst, addDaysIso } from "./util";
 
 export type EventType = "comp" | "jam" | "ws" | "shoot";
-export type EventStatus = "open" | "soon" | "full" | "closed" | "past";
+export type EventStatus =
+  | "open"
+  | "soon"
+  | "planned"
+  | "near"
+  | "live"
+  | "full"
+  | "closed"
+  | "past";
 
 // Real parkour / tricking competitions and events.
 // Source: PTvillage competition and event archive (https://pt-village.com/event/).
@@ -15,8 +23,8 @@ export interface AcroEvent {
   type: EventType;
   typeLabel: string;
   date: string;
-  /** Manual override (e.g. "full"/"closed"). When absent, status is derived
-   *  from the date so the feed never goes stale — see `eventStatus`. */
+  /** Manual override for what the dates cannot tell (e.g. "full"). When absent, status is
+   *  derived from the dates so the feed never goes stale — see `eventStatus`. */
   status?: EventStatus;
   featured: boolean;
   cover: PhotoColor;
@@ -33,7 +41,10 @@ export interface AcroEvent {
   feeNote?: string;
   tags?: string[];
   headliners?: string[];
+  /** Last day of the application period (YYYY-MM-DD). */
   deadline?: string;
+  /** Page with the details and how to sign up: the organiser's, or the PTvillage entry. */
+  url?: string;
 }
 
 export const EVENTS: AcroEvent[] = [
@@ -325,7 +336,7 @@ export const EVENTS: AcroEvent[] = [
     typeLabel: "大会",
     date: "2026-12-05",
     endDate: "2026-12-06",
-    featured: true,
+    featured: false,
     cover: "ok-amber",
     venue: "四日市市民公園（三重県四日市市・近鉄四日市駅から徒歩3〜5分）",
     description:
@@ -520,6 +531,7 @@ export const EVENTS: AcroEvent[] = [
     time: "両日 10:00〜16:00",
     fee: "参加無料",
     feeNote: "20歳以上はボートレース場の入場料 ¥100。20歳未満は保護者の同伴が必要。大会は事前申込制（個人戦は各カテゴリー最大32名）",
+    url: "https://pt-village.com/event/tournament/pk-oni-boatrace-tamagawa-cup-2026-27/",
     tags: ["パルクール", "鬼ごっこ", "キッズ", "東京"],
   },
   {
@@ -538,6 +550,7 @@ export const EVENTS: AcroEvent[] = [
     time: "10日 10:00〜16:00 ・ 11日 10:00〜16:30",
     fee: "参加無料",
     feeNote: "レース開催日は20歳以上はボートレース場の入場料 ¥100。20歳未満は保護者の同伴が必要。大会は事前申込制（個人戦は各カテゴリー最大32名）",
+    url: "https://pt-village.com/event/tournament/pk-oni-boatrace-tsu-cup-2026-27/",
     tags: ["パルクール", "鬼ごっこ", "キッズ", "三重"],
   },
   {
@@ -557,6 +570,7 @@ export const EVENTS: AcroEvent[] = [
     time: "16日 スピード 13:30〜18:30 ・ 17日 フリースタイル 13:00〜17:00（いずれも予定）",
     fee: "小学生 ¥1,000 / 大人 ¥3,000",
     feeNote: "両種目に出る場合は種目ごとに出場料がかかる",
+    url: "https://pt-village.com/event/tournament/koln-cup-2027/",
     tags: ["パルクール", "スピード", "フリースタイル", "広島"],
   },
   {
@@ -575,6 +589,7 @@ export const EVENTS: AcroEvent[] = [
     time: "23日 10:00〜16:00 ・ 24日 10:00〜16:30",
     fee: "参加無料",
     feeNote: "20歳未満は保護者の同伴が必要。大会は事前申込制（個人戦は各カテゴリー最大32名）",
+    url: "https://pt-village.com/event/tournament/pk-oni-boatrace-naruto-cup-2026-27/",
     tags: ["パルクール", "鬼ごっこ", "キッズ", "徳島"],
   },
   {
@@ -584,11 +599,12 @@ export const EVENTS: AcroEvent[] = [
     type: "comp",
     typeLabel: "大会",
     date: "2027-02-13",
-    featured: false,
+    featured: true,
     cover: "ok-amber",
     venue: "金城ふ頭アリーナ（名古屋市港区）",
     description:
       "Japan Parkour League シーズン1の最終戦で、公式はパルクールだけでアリーナを貸し切る日本初の大会としている。ファイナルのページは「2/13 開催予定」、トップページは「2/13 or 2/20」の表記で、時間やチケットは未発表。",
+    url: "https://pt-village.com/event/tournament/jpl-season1-final/",
     tags: ["パルクール", "リーグ戦", "愛知"],
   },
   {
@@ -603,6 +619,7 @@ export const EVENTS: AcroEvent[] = [
     venue: "PK Guild 鶴見店（大阪市鶴見区横堤5-6-13）",
     description:
       "小学生だけが出られるパルクールのフロー（流れ）の大会。全員が2本の FLOW を行って合計点で競い、1本目のあとに中間発表がある。採点は小学生用に改訂したDスコアを使い、上位5名を表彰する。時間・参加費・エントリーは決まり次第発表される。",
+    url: "https://pt-village.com/event/tournament/ryuen-wakaki-monko-2027/",
     tags: ["パルクール", "フロー", "キッズ", "大阪"],
   },
   // Added 2026-12-21 from the PTvillage archive (each event's page, which cites the organiser's Instagram, LINE or
@@ -623,6 +640,7 @@ export const EVENTS: AcroEvent[] = [
     fee: "参加費 ¥3,000",
     feeNote: "エントリーは施設の公式LINEかInstagramのリンクから（選考あり）",
     deadline: "2026-12-10",
+    url: "https://pt-village.com/event/tournament/final-mission-2026/",
     tags: ["パルクール", "東京"],
   },
   {
@@ -641,6 +659,7 @@ export const EVENTS: AcroEvent[] = [
     time: "10:00〜17:00（午前の受付 10:00・午後の受付 13:30）",
     fee: "レッスン会員 ¥1,500 / 一般 ¥2,500 / 観覧無料",
     feeNote: "申し込みは Ability Parkour 公式Instagramのハイライト「イベント情報」のリンクから（DM不可・各部門に定員あり）",
+    url: "https://pt-village.com/event/tournament/ability-speedrun-4-2026/",
     tags: ["パルクール", "スピード", "キッズ", "福岡"],
   },
   {
@@ -658,6 +677,7 @@ export const EVENTS: AcroEvent[] = [
     time: "第1部（体験会）13:15〜14:00 ・ 第2部（会員の合同練習）14:00〜17:00",
     fee: "参加無料",
     feeNote: "どちらも事前申込制で、UNIVERSAL PARKOUR の公式LINEから申し込む",
+    url: "https://pt-village.com/event/event/parkour-kanshasai-2026-fukuoka/",
     tags: ["パルクール", "体験会", "キッズ", "福岡"],
   },
   {
@@ -672,7 +692,27 @@ export const EVENTS: AcroEvent[] = [
     venue: "ボートレース宮島（広島県廿日市市）",
     description:
       "各地のボートレース場で開くパルクール鬼ごっこの大会「ボートレースカップ」の優勝者が集まり、日本一を決める全国大会。全国大会に出る代表には遠征の支援がある。時間・カテゴリー・参加費は11月20日時点で未発表。",
+    url: "https://pt-village.com/event/tournament/pk-oni-sg-championship-miyajima-2027/",
     tags: ["パルクール", "鬼ごっこ", "キッズ", "広島"],
+  },
+  // Added 2026-12-23 from the PTvillage archive.
+  {
+    id: "e43",
+    title: "村山 マルチスポーツフェスタ2027",
+    titleJa: "村山 マルチスポーツフェスタ2027（パルクール体験会・転倒予防移動術教室）",
+    type: "ws",
+    typeLabel: "ワークショップ",
+    date: "2027-01-24",
+    featured: false,
+    cover: "ok-lime",
+    venue: "村山市民体育館（山形県村山市）",
+    description:
+      "村山市スポーツ協会が Chimaira と開くスポーツの体験イベント。トランポリンやボルダリングなどのブースのほか、30分のパルクール体験会が12時と15時の2回ある。大人向けには、パルクールの動きを取り入れて転びにくい体の使い方を学ぶ教室もある（9:30〜10:20、申込方法は12月4日時点で未発表）。",
+    time: "10:00〜16:00（パルクール体験会 12:00 / 15:00）",
+    fee: "ブース ¥1,000 / 教室 ¥500 / フリーパス ¥2,000",
+    feeNote: "予約不要の当日受付。各教室は開始15分前から先着順",
+    url: "https://pt-village.com/event/event/chimaira-murayama-2027-01/",
+    tags: ["パルクール", "体験会", "キッズ", "山形"],
   },
 ];
 
@@ -687,18 +727,26 @@ export const EVENT_TYPES: { key: "all" | EventType; label: string; color: string
 export const EVENT_STATUS: Record<EventStatus, { label: string; class: string }> = {
   open: { label: "募集中", class: "st-open" },
   soon: { label: "締切間近", class: "st-soon" },
+  planned: { label: "開催予定", class: "st-open" },
+  near: { label: "まもなく開催", class: "st-soon" },
+  live: { label: "開催中", class: "st-open" },
   full: { label: "満員", class: "st-full" },
   closed: { label: "受付終了", class: "st-closed" },
   past: { label: "開催済み", class: "st-past" },
 };
 
-// Effective status for an event. An explicit `status` (e.g. a manually set
-// "full"/"closed") wins; otherwise it is derived from the date so the feed
-// stays correct over time instead of being permanently "past".
+// Effective status for an event, derived from its dates so the feed stays correct over time.
+// Until the event is over, an explicit `status` (e.g. "full") wins. The labels about
+// applications ("募集中", "締切間近", "受付終了") are used only when the deadline is known;
+// other events just say how close they are.
 export function eventStatus(e: AcroEvent, today: string = todayJst()): EventStatus {
-  if (e.status) return e.status;
   const end = e.endDate ?? e.date;
   if (end < today) return "past";
-  if (e.date <= addDaysIso(today, 14)) return "soon";
-  return "open";
+  if (e.status) return e.status;
+  if (e.date <= today) return "live";
+  if (e.deadline) {
+    if (e.deadline < today) return "closed";
+    return e.deadline <= addDaysIso(today, 7) ? "soon" : "open";
+  }
+  return e.date <= addDaysIso(today, 14) ? "near" : "planned";
 }

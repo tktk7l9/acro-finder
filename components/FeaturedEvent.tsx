@@ -3,6 +3,7 @@ import { EVENT_STATUS, eventStatus } from "@/lib/events-data";
 import { fmtEventDate } from "@/lib/util";
 import { Photo } from "./Photo";
 import { CapacityBar } from "./CapacityBar";
+import { EventLinks } from "./EventLinks";
 
 interface Props {
   event: AcroEvent;
@@ -13,7 +14,8 @@ interface Props {
 export function FeaturedEvent({ event, today }: Props) {
   const f = fmtEventDate(event.date);
   const dl = event.deadline ? fmtEventDate(event.deadline) : null;
-  const status = EVENT_STATUS[eventStatus(event, today)];
+  const st = eventStatus(event, today);
+  const status = EVENT_STATUS[st];
   return (
     <div className="featured-event">
       <div className="featured-cover">
@@ -80,6 +82,7 @@ export function FeaturedEvent({ event, today }: Props) {
             ))}
           </div>
         )}
+        <EventLinks event={event} status={st} />
         {event.capacity != null && event.entered != null && (
           <div className="featured-cta">
             <CapacityBar entered={event.entered} capacity={event.capacity} />

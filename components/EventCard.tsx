@@ -2,6 +2,7 @@ import type { AcroEvent } from "@/lib/events-data";
 import { EVENT_STATUS, eventStatus } from "@/lib/events-data";
 import { fmtEventDate } from "@/lib/util";
 import { CapacityBar } from "./CapacityBar";
+import { EventLinks } from "./EventLinks";
 
 interface Props {
   event: AcroEvent;
@@ -11,13 +12,11 @@ interface Props {
 
 export function EventCard({ event, today }: Props) {
   const f = fmtEventDate(event.date);
+  const last = event.endDate ? fmtEventDate(event.endDate) : null;
   const dl = event.deadline ? fmtEventDate(event.deadline) : null;
   const st = eventStatus(event, today);
   const status = EVENT_STATUS[st];
   const hasBottom = event.venue || event.capacity != null || dl;
-  // No event carries a link yet, so there is no "詳細・申込" button: a button
-  // that does nothing is worse than none (SHIG 37). The status pill already
-  // says 開催済み / 受付終了.
   const hasRight =
     event.fee || event.feeNote || (event.capacity != null && event.entered != null);
 
@@ -29,6 +28,11 @@ export function EventCard({ event, today }: Props) {
         <div className={`day ${f.dayIdx === 6 ? "sat" : f.dayIdx === 0 ? "sun" : ""}`}>
           {f.dayName}
         </div>
+        {last && (
+          <div className="until">
+            〜{last.monthNum}/{last.day}（{last.dayName}）
+          </div>
+        )}
       </div>
       <div className="event-body">
         <div className="event-type-row">
@@ -67,6 +71,7 @@ export function EventCard({ event, today }: Props) {
             ))}
           </div>
         )}
+        <EventLinks event={event} status={st} />
       </div>
       {hasRight && (
         <div className="event-right">

@@ -36,6 +36,7 @@ const GENERATED = [
   "_headers",
   "index.html",
   "events.html",
+  "events",
   "skills.html",
   "facilities.html",
   "facilities",
@@ -116,6 +117,11 @@ for (const name of facilities) {
 }
 pageRules.push({ path: "/facilities/:id", headers: [csp(contentSecurityPolicy())] });
 
+// Calendar files (app/events/[file]/route.ts): one per event and the feed. No HTML in there, so no script at all.
+const calendars = readdirSync(source("events")).filter((name) => name.endsWith(".ics.body"));
+if (calendars.length === 0) throw new Error("export-static: no calendar files in events/");
+for (const name of calendars) copy(`events/${name}`, `events/${name.replace(/\.body$/, "")}`);
+
 // Route handlers and metadata files.
 copy("icon.svg.body", "icon.svg");
 copy("apple-icon.body", "apple-icon");
@@ -148,5 +154,5 @@ const body = headersFile(rules);
 writeFileSync(join(pub, "_headers"), body);
 console.log(
   `export-static: 4 pages, ${areas.length} area pages, ${facilities.length} facility pages, ` +
-    `icons, OG images, manifest, sitemap.xml, robots.txt, favicon.ico, _headers (${rules.length} rules)`,
+    `${calendars.length} calendar files, icons, OG images, manifest, sitemap.xml, robots.txt, favicon.ico, _headers (${rules.length} rules)`,
 );

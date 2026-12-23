@@ -41,6 +41,7 @@ next-env.d.ts
 /public/_headers
 /public/index.html
 /public/events.html
+/public/events/
 /public/skills.html
 /public/facilities.html
 /public/facilities/

@@ -1,8 +1,9 @@
 import { describe, it, expect } from "vitest";
+import { FACILITIES } from "./data";
 import { EVENTS, EVENT_TYPES, EVENT_STATUS, eventStatus } from "./events-data";
 
 const TYPES = ["comp", "jam", "ws", "shoot"];
-const STATUSES = ["open", "soon", "full", "closed", "past"];
+const STATUSES = ["open", "soon", "planned", "near", "live", "full", "closed", "past"];
 
 describe("EVENTS", () => {
   it("has real events with unique ids", () => {
@@ -19,6 +20,24 @@ describe("EVENTS", () => {
       expect(STATUSES).toContain(eventStatus(e, "2026-06-25"));
       expect(e.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(e.description.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("links every event from 2026-12-23 on to a page with the details", () => {
+    for (const e of EVENTS.filter((e) => (e.endDate ?? e.date) >= "2026-12-23")) {
+      expect(e.url, e.id).toMatch(/^https:\/\//);
+    }
+  });
+
+  it("points facilityId at a facility that exists", () => {
+    const ids = new Set(FACILITIES.map((f) => f.id));
+    for (const e of EVENTS) if (e.facilityId) expect(ids, e.id).toContain(e.facilityId);
+  });
+
+  it("keeps the dates in order", () => {
+    for (const e of EVENTS) {
+      if (e.endDate) expect(e.endDate > e.date, e.id).toBe(true);
+      if (e.deadline) expect(e.deadline <= e.date, e.id).toBe(true);
     }
   });
 
@@ -45,26 +64,41 @@ describe("event constants", () => {
 
 describe("eventStatus", () => {
   // Strip the real end date so each case controls the dates it tests.
-  const base = { ...EVENTS[0], endDate: undefined };
+  const base = { ...EVENTS[0], endDate: undefined, deadline: undefined };
   it("is past once the (end) date is before today", () => {
     expect(eventStatus({ ...base, date: "2025-01-01", endDate: undefined }, "2026-06-25")).toBe(
       "past",
     );
   });
-  it("is 'soon' within 14 days and 'open' beyond", () => {
-    expect(eventStatus({ ...base, date: "2026-06-30" }, "2026-06-25")).toBe("soon");
-    expect(eventStatus({ ...base, date: "2026-08-30" }, "2026-06-25")).toBe("open");
+  it("only says how close an event without a deadline is", () => {
+    expect(eventStatus({ ...base, date: "2026-07-09" }, "2026-06-25")).toBe("near");
+    expect(eventStatus({ ...base, date: "2026-07-10" }, "2026-06-25")).toBe("planned");
   });
-  it("uses endDate to keep a multi-day event upcoming", () => {
-    expect(eventStatus({ ...base, date: "2026-06-24", endDate: "2026-06-26" }, "2026-06-25")).toBe(
-      "soon",
-    );
+  it("follows the deadline when it is known", () => {
+    const e = { ...base, date: "2026-07-20", deadline: "2026-07-03" };
+    expect(eventStatus(e, "2026-06-25")).toBe("open");
+    expect(eventStatus(e, "2026-06-26")).toBe("soon");
+    expect(eventStatus(e, "2026-07-03")).toBe("soon");
+    expect(eventStatus(e, "2026-07-04")).toBe("closed");
   });
-  it("respects an explicit status override", () => {
-    expect(eventStatus({ ...base, status: "full" }, "2026-06-25")).toBe("full");
+  // On 2026-12-23 this event was shown as 締切間近 although applications had closed on 12-10.
+  it("does not call a closed application period 締切間近", () => {
+    const finalMission = EVENTS.find((e) => e.id === "e39")!;
+    expect(eventStatus(finalMission, "2026-12-23")).toBe("closed");
+  });
+  it("is live from the first day to the last", () => {
+    const e = { ...base, date: "2026-06-24", endDate: "2026-06-26" };
+    expect(eventStatus(e, "2026-06-24")).toBe("live");
+    expect(eventStatus(e, "2026-06-26")).toBe("live");
+    expect(eventStatus(e, "2026-06-27")).toBe("past");
+  });
+  it("respects an explicit status until the event is over", () => {
+    const e = { ...base, date: "2026-07-20", status: "full" as const };
+    expect(eventStatus(e, "2026-06-25")).toBe("full");
+    expect(eventStatus(e, "2026-07-21")).toBe("past");
   });
   it("treats the All Japan XTC 2026 event as upcoming", () => {
     const xtc = EVENTS.find((e) => e.id === "e13")!;
-    expect(eventStatus(xtc, "2026-06-25")).toBe("open");
+    expect(eventStatus(xtc, "2026-06-25")).toBe("planned");
   });
 });
