@@ -2724,7 +2724,7 @@ export const FACILITIES: Facility[] = [
   {
     id: "f87",
     registeredAt: "2026-05-21",
-    updatedAt: "2026-10-07",
+    updatedAt: "2026-12-24",
     name: "イオンスポーツクラブ 3FIT 小山店",
     nameJa: "3FIT 小山",
     type: "parkour",
@@ -2738,9 +2738,7 @@ export const FACILITIES: Facility[] = [
     description:
       "小山市中久喜の24時間営業のスポーツクラブ。中学生以上が使えるパルクール会員（フリー利用）があり、併設のイオンキッズスクールでは小学生向けのパルクールクラスを金・土に開く。",
     photos: [{ label: "イオンスポーツクラブ 3FIT 小山店 — 写真準備中", color: "ok-slate" }],
-    links: {
-      web: "https://www.aeonsportsclub.jp/store/%E3%82%A4%E3%82%AA%E3%83%B3%E3%82%B9%E3%83%9D%E3%83%BC%E3%83%84%E3%82%AF%E3%83%A9%E3%83%96-3fit-%E5%B0%8F%E5%B1%B1%E5%BA%97/",
-    },
+    links: { web: "https://www.aeon.jp/sc/oyama/shop/store/service-226.html" },
     phone: "0285-23-7600",
     price: "¥1,100〜（パルクール会員・フリー利用・税込）",
     priceDay: "キッズパルクール 月会費 ¥12,650 / 登録料 ¥1,100（税込）",
@@ -2877,7 +2875,6 @@ export const FACILITIES: Facility[] = [
       price: "体験 ¥500 / イベント ¥1,000",
     },
     booking: { required: true, walkIn: false, methods: ["予約フォーム", "メール"], leadTime: "—" },
-    image: "https://image.jimcdn.com/app/cms/image/transf/dimension=1920x10000:format=png/path/sf8e6360cf145228b/image/i9556348b52d53986/version/1778164991/image.png",
   },
   {
     id: "f92",
