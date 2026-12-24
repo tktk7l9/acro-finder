@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:cov": "vitest run --coverage",
+    "check-links": "esbuild scripts/check-links.ts --bundle --platform=node --format=esm --log-level=warning --outfile=node_modules/.cache/check-links.mjs && node node_modules/.cache/check-links.mjs",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
   },

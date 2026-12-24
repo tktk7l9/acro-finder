@@ -12,7 +12,7 @@ export default defineConfig({
     include: ["**/*.test.{ts,tsx}"],
     coverage: {
       provider: "v8",
-      include: ["lib/**/*.ts", "components/**/*.tsx", "app/**/*.{ts,tsx}"],
+      include: ["lib/**/*.ts", "scripts/lib/**/*.ts", "components/**/*.tsx", "app/**/*.{ts,tsx}"],
       exclude: [
         // Leaflet needs a real DOM layout engine and canvas — covered by the browser check, not jsdom.
         "components/InteractiveMap.tsx",

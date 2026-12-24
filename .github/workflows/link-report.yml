@@ -1,0 +1,49 @@
+name: Link report
+
+# Once a month, opens every external link the site shows (official sites, photos, event pages). A dead official site is
+# often the first sign that a facility closed or moved. What needs a look is written to one Issue; a month with nothing
+# to do stays quiet.
+on:
+  schedule:
+    # 20:30 UTC on the 1st of every month = 05:30 JST on the 2nd
+    - cron: "30 20 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Check links
+        id: check
+        run: |
+          if npm run --silent check-links > report.md; then
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          elif [ -s report.md ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            exit 1 # the check itself failed
+          fi
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Create or update the Issue
+        if: steps.check.outputs.found == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TITLE="外部リンクの点検: 確かめるリンクがあります"
+          EXISTING=$(gh issue list --search "in:title \"$TITLE\"" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --body-file report.md
+          else
+            gh issue create --title "$TITLE" --body-file report.md
+          fi

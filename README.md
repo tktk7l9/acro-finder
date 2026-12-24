@@ -18,6 +18,7 @@
 
 - 施設は `lib/data.ts`、イベントは `lib/events-data.ts`、技は `lib/skills-data.ts` にある。施設とイベントは、公式サイトや [PTvillage](https://pt-village.com/event/) で確かめてから載せている
 - 携帯電話の番号（070/080/090）は載せない。講師個人の番号かもしれないため、`phoneOnSite: true` にして公式サイトへ案内する（`lib/data.test.ts` が確認）
+- 公式サイトやイベントのページが開けるかを、毎月2日に自動で調べる（`npm run check-links`）。閉店や移転の手がかりになる
 - 営業時間や開催日は変わることがある。出かける前に公式の案内を確認してほしい
 
 ## 技術構成
