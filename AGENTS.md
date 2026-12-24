@@ -44,6 +44,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - No mobile numbers (070/080/090) in `lib/data.ts` or `lib/events-data.ts`, even when the official site shows one: it
   may be the instructor's own. Set `phoneOnSite: true` instead of `phone`, and the page links to the official site.
   `lib/data.test.ts` fails on a number in any field.
+- `.github/workflows/link-report.yml` opens every official site, photo and event page on the 2nd of each month (`npm run
+  check-links`; also by hand with "Run workflow") and writes dead links and links that end on another site to one Issue. A
+  dead official site is a hint, not proof: check the facility's own social accounts before removing it.
 
 ## Event data
 
