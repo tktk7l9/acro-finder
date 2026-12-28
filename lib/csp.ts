@@ -80,7 +80,7 @@ export function securityHeaders({ dev = false }: { dev?: boolean } = {}): Header
     { key: "X-DNS-Prefetch-Control", value: "on" },
     {
       key: "Permissions-Policy",
-      value: "geolocation=(self), camera=(), microphone=(), payment=(), usb=(), interest-cohort=()",
+      value: "geolocation=(self), camera=(), microphone=(), payment=(), usb=()",
     },
   ];
 }
